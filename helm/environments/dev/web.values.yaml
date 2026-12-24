@@ -1,0 +1,16 @@
+# Development web application. It is independently reachable and uses only
+# the development database and credentials.
+nameOverride: financial-control-dev-web
+
+image:
+  # The deploy-dev-k8s.sh script replaces this safely at deploy time.
+  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-web
+  tag: dev
+  pullPolicy: Always
+
+existingSecret: financial-control-dev-web-secret
+database:
+  host: financial-control-dev-postgres.dev.svc.cluster.local
+
+ingress:
+  host: financial-control-dev.casa

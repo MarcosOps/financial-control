@@ -1,0 +1,5 @@
+# name|build_context|containerfile|image|container_name|host_port|container_port|health_type|health_target|env_file|volume_mount
+# Paths are relative to the repository root.
+# PostgreSQL comes first because future application services will depend on it.
+postgres|infrastructure/postgres|infrastructure/postgres/Containerfile|financial-postgres:local|financial-postgres|5432|5432|postgres||config/postgres.env|personal-finance-postgres-data:/var/lib/postgresql/data
+forms|.|Containerfile|financial-forms:local|financial-forms|3000|3000|http|/api/health|config/postgres.env|

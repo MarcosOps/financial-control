@@ -1,0 +1,49 @@
+{
+  "name": "financial-control-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev apps/web",
+    "build": "next build apps/web --webpack",
+    "start": "next start apps/web",
+    "lint": "eslint --config apps/web/eslint.config.mjs apps/web",
+    "test": "vitest run --config apps/web/vitest.config.ts",
+    "container:build": "podman build --tag financial-forms:local --file Containerfile .",
+    "container:run": "podman run --rm --name financial-forms -p 3000:3000 financial-forms:local",
+    "local:up": "./scripts/forms-local.sh up",
+    "local:down": "./scripts/forms-local.sh down",
+    "local:logs": "./scripts/forms-local.sh logs",
+    "local:status": "./scripts/forms-local.sh status",
+    "platform:list": "./scripts/platform-local.sh list",
+    "platform:up": "./scripts/platform-local.sh up",
+    "platform:down": "./scripts/platform-local.sh down",
+    "platform:status": "./scripts/platform-local.sh status",
+    "postgres:up": "./scripts/platform-local.sh up postgres",
+    "postgres:down": "./scripts/platform-local.sh down postgres",
+    "postgres:status": "./scripts/platform-local.sh status postgres",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:seed": "node scripts/db-seed.mjs"
+  },
+  "dependencies": {
+    "@financial/contracts": "file:packages/contracts",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "pg": "^8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.11.3",
+    "yahoo-finance2": "^4.0.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

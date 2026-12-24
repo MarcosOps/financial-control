@@ -1,0 +1,10 @@
+# Production baseline. These names match the already validated deployment.
+# This file is for the future Git/Argo CD flow; do not apply it manually while
+# the current bootstrap release is running unless the change was reviewed.
+nameOverride: financial-control-postgres
+existingSecret: financial-control-postgres-secret
+
+storage:
+  persistentVolumeName: financial-control-postgres-pv
+  hostPath: /mnt/data/financial-control-postgres
+  nodeName: node02

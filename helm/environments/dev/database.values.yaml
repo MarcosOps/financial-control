@@ -1,0 +1,10 @@
+# Development database. This is deliberately a different StatefulSet, Service,
+# secret and hostPath from production, and is installed in namespace "dev".
+nameOverride: financial-control-dev-postgres
+
+existingSecret: financial-control-dev-postgres-secret
+
+storage:
+  persistentVolumeName: financial-control-dev-postgres-pv
+  hostPath: /mnt/data/financial-control-dev-postgres
+  nodeName: node02

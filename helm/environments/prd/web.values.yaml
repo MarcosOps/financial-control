@@ -1,0 +1,15 @@
+# Production image values will be updated by CircleCI with an immutable commit
+# tag or digest. The existing manually bootstrapped release is not changed by
+# adding this file.
+nameOverride: financial-control-web
+existingSecret: financial-control-web-secret
+database:
+  host: financial-control-postgres.postgresql.svc.cluster.local
+
+image:
+  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-web
+  tag: REPLACE_WITH_GIT_SHA
+  pullPolicy: IfNotPresent
+
+ingress:
+  host: financial-control.casa

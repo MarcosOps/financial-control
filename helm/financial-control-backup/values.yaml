@@ -1,0 +1,32 @@
+# Installed in namespace "postgresql". The database runs on node02; this Job
+# intentionally runs on node03 and writes its archives to node03 local storage.
+nameOverride: financial-control-postgres-backup
+
+image:
+  repository: postgres
+  tag: 19.0-alpine3.25
+  pullPolicy: IfNotPresent
+
+existingSecret: financial-control-postgres-secret
+database:
+  host: financial-control-postgres
+  port: "5432"
+
+schedule: "0 3 * * *"
+timeZone: America/Toronto
+retentionDays: 35
+
+storage:
+  className: manual
+  size: 20Gi
+  persistentVolumeName: financial-control-postgres-backups-pv
+  hostPath: /mnt/data/financial-control-backups
+  nodeName: node03
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

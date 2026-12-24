@@ -1,0 +1,12 @@
+# Production daily backups are retained for 35 days on node03.
+nameOverride: financial-control-postgres-backup
+existingSecret: financial-control-postgres-secret
+database:
+  host: financial-control-postgres
+
+retentionDays: 35
+
+storage:
+  persistentVolumeName: financial-control-postgres-backups-pv
+  hostPath: /mnt/data/financial-control-backups
+  nodeName: node03

@@ -1,0 +1,25 @@
+nameOverride: financial-control-migrate
+
+image:
+  # This local reference must match the image name imported into containerd on
+  # node02. Do not use an unqualified name here: Kubernetes would resolve it
+  # as docker.io/library/financial-control-migrate and try to pull it.
+  repository: localhost/financial-control-migrate
+  tag: dev
+  pullPolicy: IfNotPresent
+
+existingSecret: financial-control-web-secret
+database:
+  host: financial-control-postgres.postgresql.svc.cluster.local
+  port: "5432"
+
+nodeSelector:
+  kubernetes.io/hostname: node02
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

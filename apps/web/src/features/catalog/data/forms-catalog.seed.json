@@ -1,0 +1,14 @@
+{
+  "paymentMethods": [
+    { "value": "CASH", "label": "Cash", "kind": "cash" },
+    { "value": "RBC", "label": "RBC", "kind": "card" },
+    { "value": "BMO", "label": "BMO", "kind": "card" },
+    { "value": "WS_VISA", "label": "WS VISA", "kind": "card" }
+  ],
+  "expenseCategories": [
+    "Activites", "Adjustment", "All included", "Personal items", "Bar", "Brazil", "Breakfast", "Bus pass", "Cab", "Car accessory", "Car Garage", "Car Gas", "Car Insurance", "Car Maintenance", "Car Parking", "Car Payment", "Car rental", "Car Traffic ticket", "Clothing", "Cosmetics", "Curses", "Dinner", "DOC", "Doctor", "Energy", "Exchange", "Fly ticket", "Gym", "Hair", "Hotel", "Issurance", "Laundry", "Loan (Bank)", "Lunch", "Medicine", "Mortgage", "Mortgage-Da Vinci", "Mortgage-P.H.", "Net", "Netflix", "Other", "Other Car", "Other Health", "Other Home", "Other PE", "Other Tour", "Other Transport", "Outros Renda", "Phone bill", "Present", "Rate", "Rate (Transport)", "Rates", "RBC Frais", "Rent", "RRSP", "STOCKS", "Snack", "Sports", "Supermarket", "Tech", "TFSA", "Tour Ticket", "Transportation", "Trip activites", "Trip Bar", "Trip Food", "Utensils", "Acores", "Mortgage-Acores", "Porto Mare", "Mortgage-Porto Mare", "Acores-expenses", "Pent-hous Expenses", "Noah Expenses"
+  ],
+  "incomeCategories": [
+    "Bonus", "Crypto", "Extra", "Other Revenue", "RRSP", "Salary 1", "Salary 2", "Stocks", "TFSA", "Vacation", "Salary"
+  ]
+}

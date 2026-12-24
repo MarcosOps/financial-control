@@ -1,0 +1,9 @@
+[
+  { "code": "CASH", "name": "Cash", "accountKind": "cash", "openingCalculatedCents": 1088, "openingActualCents": 1088 },
+  { "code": "RBC_CASH", "name": "RBC", "accountKind": "cash", "openingCalculatedCents": 24461, "openingActualCents": 24461 },
+  { "code": "WEALTHSIMPLE", "name": "Wealthsimple", "accountKind": "cash", "openingCalculatedCents": 20000, "openingActualCents": 20000 },
+  { "code": "SIMPLE", "name": "Simple", "accountKind": "cash", "openingCalculatedCents": 0, "openingActualCents": 0 },
+  { "code": "RBC_CARD", "name": "RBC", "accountKind": "credit_card", "creditLimitCents": 120000, "openingCalculatedCents": 0, "openingActualCents": 0 },
+  { "code": "BMO_CARD", "name": "BMO", "accountKind": "credit_card", "creditLimitCents": 250000, "openingCalculatedCents": 0, "openingActualCents": 0 },
+  { "code": "WS_VISA_CARD", "name": "WS VISA", "accountKind": "credit_card", "creditLimitCents": 800000, "openingCalculatedCents": 314017, "openingActualCents": 314017 }
+]

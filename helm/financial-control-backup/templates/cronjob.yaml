@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "financial-control-backup.name" . }}
+  labels:
+    {{- include "financial-control-backup.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  timeZone: {{ .Values.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 7200
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            {{- include "financial-control-backup.labels" . | nindent 12 }}
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: {{ .Values.storage.nodeName }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+          containers:
+            - name: pg-dump
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - sh
+                - -ec
+                - |
+                  timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+                  archive="/backups/financial-control-${timestamp}.dump"
+                  export PGPASSWORD="$POSTGRES_PASSWORD"
+                  pg_dump \
+                    --host="$POSTGRES_HOST" \
+                    --port="$POSTGRES_PORT" \
+                    --username="$POSTGRES_USER" \
+                    --format=custom \
+                    --compress=9 \
+                    --no-owner \
+                    --no-privileges \
+                    --file="$archive" \
+                    "$POSTGRES_DB"
+                  pg_restore --list "$archive" >/dev/null
+                  find /backups -type f -name 'financial-control-*.dump' -mtime +{{ .Values.retentionDays }} -delete
+                  echo "Verified backup created: ${archive}"
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.existingSecret }}
+              env:
+                - name: POSTGRES_HOST
+                  value: {{ .Values.database.host | quote }}
+                - name: POSTGRES_PORT
+                  value: {{ .Values.database.port | quote }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: {{ include "financial-control-backup.name" . }}

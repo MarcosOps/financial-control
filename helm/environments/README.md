@@ -1,0 +1,116 @@
+# Financial Control environment values
+
+The cluster keeps the existing namespaces:
+
+| Environment | App resources namespace | Database resources namespace |
+| --- | --- | --- |
+| Production | `app` | `postgresql` |
+| Development | `dev` | `dev` |
+
+Development is isolated by its dedicated `dev` namespace and by distinct
+resource names, secrets, services, volumes, hosts and Helm releases.
+
+## Production
+
+`prd/` describes the existing production names:
+
+- `financial-control-web` at `financial-control.casa`;
+- `financial-control-postgres` and its dedicated PV/PVC;
+- `financial-control-migrate` and `financial-control-postgres-backup`.
+
+Production image fields are intentionally placeholders until the source is in
+its permanent Git repository and CircleCI publishes immutable images. Do not
+apply the `prd` values manually today; the installed bootstrap release remains
+the working production baseline.
+
+## Development
+
+`dev/` defines a fully independent copy:
+
+- `financial-control-dev-web` at `financial-control-dev.casa`;
+- `financial-control-dev-postgres` on `node02` at
+  `/mnt/data/financial-control-dev-postgres`;
+- `financial-control-dev-postgres-backup` on `node03` at
+  `/mnt/data/financial-control-dev-backups` with seven-day retention;
+- distinct Dev-only SealedSecrets.
+
+Production secrets, PVs, backup files and services are never reused by Dev.
+
+### Required Dev secrets
+
+Create these before the first Dev deployment:
+
+| Namespace | Secret | Required keys |
+| --- | --- | --- |
+| `dev` | `financial-control-dev-postgres-secret` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
+| `dev` | `financial-control-dev-web-secret` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
+
+The database values must be the same in both secrets, but their secret objects
+remain independent from production. Generate them through `kubeseal`, as
+documented in [`../secrets/README.md`](../secrets/README.md).
+
+Before the first Helm deployment, prepare distinct local storage directories:
+
+```bash
+# On node02: only the Dev database data.
+sudo install -d -m 0700 -o 999 -g 999 /mnt/data/financial-control-dev-postgres
+
+# On node03: only the Dev backup archives.
+sudo install -d -m 0700 -o 999 -g 999 /mnt/data/financial-control-dev-backups
+```
+
+Create the dedicated namespace before creating its SealedSecrets:
+
+```bash
+kubectl apply -f helm/environments/dev/namespace.yaml
+```
+
+### First Dev database clone
+
+Create the empty Dev database and its backup schedule first:
+
+```bash
+./scripts/deploy-dev-k8s.sh --bootstrap
+```
+
+Only after Dev PostgreSQL is healthy, restore an audited production dump into
+the Dev pod. This is a one-way operation: production is a source and Dev is
+discardable. Never restore a Dev dump into Production.
+
+```bash
+kubectl -n dev cp /absolute/path/production.dump \
+  financial-control-dev-postgres-0:/tmp/production-clone.dump
+
+kubectl -n dev exec financial-control-dev-postgres-0 -- sh -ec '\
+  pg_restore --clean --if-exists --no-owner --no-privileges \
+    --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" \
+    /tmp/production-clone.dump'
+```
+
+Run the Dev migration only after the restore, through the normal Dev deployment
+script.
+
+### Manual Dev deployment
+
+The Dev script executes tests, builds ARM64 images, pushes the mutable `:dev`
+images to Docker Hub, deploys only `*-dev` resources through Helm, runs a fresh
+Dev migration, and checks the Dev ingress. It does not execute any command
+against production resource names.
+
+```bash
+export FINANCIAL_CONTROL_WEB_IMAGE=docker.io/YOUR_DOCKERHUB_USER/financial-control-web
+export FINANCIAL_CONTROL_MIGRATE_IMAGE=docker.io/YOUR_DOCKERHUB_USER/financial-control-migrate
+
+./scripts/deploy-dev-k8s.sh
+```
+
+Ensure DNS or `/etc/hosts` resolves `financial-control-dev.casa` to the NGINX
+Ingress address before opening it in a browser.
+
+## Future promotion
+
+After a Dev deployment is validated, changes move to the permanent Git host.
+The future `main` pipeline will publish immutable commit-tagged images, update
+the production image values in Git, and let Argo CD perform: pre-migration
+backup, migration, then production web rollout. CircleCI will not call
+`kubectl` directly for production.

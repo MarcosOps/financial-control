@@ -1,0 +1,37 @@
+nameOverride: financial-control-web
+
+image:
+  # This local reference must match the image name imported into containerd on
+  # node02. Do not use an unqualified name here: Kubernetes would resolve it
+  # as docker.io/library/financial-control-web and try to pull it.
+  repository: localhost/financial-control-web
+  tag: dev
+  pullPolicy: IfNotPresent
+
+existingSecret: financial-control-web-secret
+database:
+  host: financial-control-postgres.postgresql.svc.cluster.local
+  port: "5432"
+  poolMax: "5"
+
+service:
+  port: 80
+  targetPort: 3000
+
+ingress:
+  enabled: true
+  className: nginx
+  host: financial-control.casa
+
+# Local images are imported only into node02 during the first manual release.
+# Remove this selector after the image is published to a registry.
+nodeSelector:
+  kubernetes.io/hostname: node02
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

@@ -1,0 +1,51 @@
+# JavaScript / Next.js dependencies and generated builds
+node_modules/
+.next/
+out/
+.turbo/
+coverage/
+.eslintcache
+
+# Local configuration and plaintext credentials
+.env
+.env.*
+!.env.example
+config/postgres.env
+
+# PostgreSQL archives and local backup directories. SealedSecret manifests are
+# encrypted and intentionally remain versionable; normal Kubernetes Secrets do
+# not belong in this repository.
+backup/
+backups/
+*.dump
+*.sql
+*.sql.gz
+*.backup
+
+# Transfer and container archives
+*.tar
+*.tar.gz
+*.tgz
+*.oci
+
+# Logs, runtime files and caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.pid.lock
+.cache/
+
+# Python helper-script artefacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo

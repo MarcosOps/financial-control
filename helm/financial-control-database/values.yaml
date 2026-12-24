@@ -1,0 +1,31 @@
+# This chart is installed manually in namespace "postgresql" during the first
+# deployment. It deliberately never shares a PVC, Service or Secret with the
+# pre-existing PostgreSQL application.
+nameOverride: financial-control-postgres
+
+image:
+  repository: postgres
+  # Pin the minor image so a future "19-alpine" update cannot silently change
+  # a production database image.
+  tag: 19.0-alpine3.25
+  pullPolicy: IfNotPresent
+
+existingSecret: financial-control-postgres-secret
+
+storage:
+  className: manual
+  size: 10Gi
+  persistentVolumeName: financial-control-postgres-pv
+  hostPath: /mnt/data/financial-control-postgres
+  nodeName: node02
+
+service:
+  port: 5432
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

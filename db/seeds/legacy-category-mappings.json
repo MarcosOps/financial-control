@@ -1,0 +1,76 @@
+{
+  "expense": {
+    "assents": "Personal items",
+    "mortgage-flet": "Mortgage-Porto Mare",
+    "gas": "Car Gas",
+    "insurance": "Car Insurance",
+    "maintenance": "Car Maintenance",
+    "parking": "Car Parking",
+    "traffic ticket": "Car Traffic ticket",
+    "hairdresser": "Hair",
+    "ticket": "Fly ticket",
+    "tour hotel": "Hotel",
+    "eports": "Sports",
+    "revenu quebec": "Rates",
+    "rate (bank)": "Rates",
+    "medicamento": "Medicine",
+    "credito ônibus": "Bus pass",
+    "aluguel carro": "Car rental",
+    "combustível": "Car Gas",
+    "táxa transporte": "Rate (Transport)",
+    "táxi": "Cab",
+    "cosméticos": "Cosmetics",
+    "cabeleireiro": "Hair",
+    "bens marcos": "Personal items",
+    "vestuário eduarda": "Clothing",
+    "vestuário marcos": "Clothing",
+    "presente": "Present",
+    "telefone celular": "Phone bill",
+    "telefone eduarda": "Phone bill",
+    "telefone marcos": "Phone bill",
+    "lanche": "Snack",
+    "cursos": "Curses",
+    "aluguel ap": "Rent",
+    "energia": "Energy",
+    "lavanderia": "Laundry",
+    "internet": "Net",
+    "utensilios": "Utensils",
+    "feira": "Supermarket",
+    "outros casa": "Other Home",
+    "academia": "Gym",
+    "esportes": "Sports",
+    "passagens": "Fly ticket",
+    "café": "Breakfast",
+    "almoço": "Lunch",
+    "jantar": "Dinner",
+    "passeios": "Trip activites",
+    "outros lazer": "Other Tour",
+    "emprestimo (banco)": "Loan (Bank)",
+    "ajuste": "Adjustment",
+    "táxas (banco)": "Rates",
+    "outros": "Other"
+    ,"multa": "Car Traffic ticket"
+    ,"bens": "Personal items"
+    ,"utencilios": "Utensils"
+    ,"táxas": "Rates"
+  },
+  "income": {
+    "extra eduarda": "Extra",
+    "extra marcos": "Extra",
+    "outras renda": "Extra",
+    "salário eduarda": "Salary 2",
+    "salário marcos": "Salary 1"
+  },
+  "paymentSources": {
+    "cash": "CASH",
+    "rbc": "RBC",
+    "bmo": "BMO",
+    "ws": "CASH",
+    "ws visa": "WS_VISA",
+    "legacy_card": "LEGACY_CARD",
+    "historical_aggregate": "HISTORICAL_AGGREGATE"
+  },
+  "rowSourceOverrides": {
+    "financial management- 2023.xlsm:Expenses:242": "CASH"
+  }
+}

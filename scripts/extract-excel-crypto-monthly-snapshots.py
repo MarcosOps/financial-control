@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Extract verified Crypto month-end account values from Grafic-data."""
+import calendar
+import json
+import sys
+from decimal import Decimal, ROUND_HALF_UP
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+SOURCE_REFERENCE = "Grafic-data BL5:BW7, consolidated by BL12:BW12 (Total Crypto)"
+
+
+def cents(value):
+    return int((Decimal(str(value)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def main(path):
+    with ZipFile(path) as archive:
+        strings_root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+        strings = ["".join(node.text or "" for node in item.iter(NS + "t")) for item in strings_root.findall(NS + "si")]
+        root = ET.fromstring(archive.read("xl/worksheets/sheet28.xml"))
+        cells = {}
+        for cell in root.findall(".//" + NS + "sheetData/" + NS + "row/" + NS + "c"):
+            value = cell.findtext(NS + "v")
+            if cell.attrib.get("t") == "s" and value is not None:
+                value = strings[int(value)]
+            cells[cell.attrib["r"]] = value
+
+    if cells.get("BK12") != "Total Crypto":
+        raise ValueError("Expected Grafic-data BK12 to contain Total Crypto.")
+    columns = ["BL", "BM", "BN", "BO", "BP", "BQ", "BR", "BS", "BT", "BU", "BV", "BW"]
+    expected_headers = ["December", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"]
+    if [cells.get(f"{column}4") for column in columns] != expected_headers:
+        raise ValueError("Unexpected Crypto monthly headers.")
+
+    snapshots = []
+    for index, column in enumerate(columns):
+        year = 2025 if index == 0 else 2026
+        month = 12 if index == 0 else index
+        value_cents = cents(cells[f"{column}12"])
+        if value_cents <= 0:
+            raise ValueError(f"Crypto value in Grafic-data {column}12 must be positive.")
+        snapshots.append({"date": f"{year}-{month:02d}-{calendar.monthrange(year, month)[1]:02d}", "marketValueCents": value_cents})
+
+    json.dump({"source": "Grafic-data", "account": "CRYPTO", "sourceReference": SOURCE_REFERENCE, "snapshots": snapshots}, sys.stdout)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: extract-excel-crypto-monthly-snapshots.py /absolute/path/financial-management-2026.xlsm")
+    main(sys.argv[1])

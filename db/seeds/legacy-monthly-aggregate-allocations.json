@@ -1,0 +1,159 @@
+{
+  "_options": {
+    "replaceSourceTotals": {
+      "financial management- 2020.xlsm": {
+        "expenses": {
+          "Tour": ["2020-07", "2020-08", "2020-11"]
+        }
+      }
+    }
+  },
+  "Financial management- 2016.xlsm": {
+    "expenses": {
+      "Tour": {
+        "2016-07": [
+          { "subcategory": "All included", "amountCents": 12418 }
+        ],
+        "2016-08": [
+          { "subcategory": "All included", "amountCents": 14061 }
+        ],
+        "2016-09": [
+          { "subcategory": "All included", "amountCents": 5400 }
+        ],
+        "2016-10": [
+          { "subcategory": "All included", "amountCents": 18717 }
+        ],
+        "2016-11": [
+          { "subcategory": "All included", "amountCents": 3000 }
+        ]
+      }
+    }
+  },
+  "Financial management- 2017.xlsm": {
+    "expenses": {
+      "Tour": {
+        "2017-02": [
+          { "subcategory": "Hotel", "amountCents": 12193 }
+        ],
+        "2017-03": [
+          { "subcategory": "All included", "amountCents": 39000 }
+        ],
+        "2017-04": [
+          { "subcategory": "Trip Food", "amountCents": 5865 }
+        ],
+        "2017-08": [
+          { "subcategory": "Trip Food", "amountCents": 8986 }
+        ],
+        "2017-11": [
+          { "subcategory": "Transportation", "amountCents": 2625 }
+        ]
+      }
+    }
+  },
+  "financial management- 2018.xlsm": {
+    "expenses": {
+      "Tour": {
+        "2018-02": [
+          { "subcategory": "Exchange", "amountCents": 5817 }
+        ],
+        "2018-04": [
+          { "subcategory": "All included", "amountCents": 197800 }
+        ],
+        "2018-05": [
+          { "subcategory": "Trip activites", "amountCents": 14883 }
+        ],
+        "2018-06": [
+          { "subcategory": "All included", "amountCents": -25075 }
+        ],
+        "2018-07": [
+          { "subcategory": "Hotel", "amountCents": 28389 }
+        ],
+        "2018-10": [
+          { "subcategory": "Trip Food", "amountCents": 32319 }
+        ],
+        "2018-11": [
+          { "subcategory": "Trip Bar", "amountCents": 4000 }
+        ]
+      },
+      "Other Leisure": {
+        "2018-08": [
+          { "subcategory": "Exchange", "amountCents": 15000 }
+        ],
+        "2018-09": [
+          { "subcategory": "Trip Bar", "amountCents": 13000 }
+        ]
+      }
+    }
+  },
+  "financial management- 2019.xlsm": {
+    "expenses": {
+      "Vacation": {
+        "2019-07": [
+          { "subcategory": "All included", "amountCents": 284074 }
+        ],
+        "2019-10": [
+          { "subcategory": "Other", "amountCents": 5800 }
+        ]
+      },
+      "Tour": {
+        "2019-04": [
+          { "subcategory": "Exchange", "amountCents": 20000 }
+        ],
+        "2019-05": [
+          { "subcategory": "Cab", "amountCents": 2936 }
+        ],
+        "2019-09": [
+          { "subcategory": "Fly ticket", "amountCents": 81434 }
+        ],
+        "2019-12": [
+          { "subcategory": "Dinner", "amountCents": 10917 }
+        ]
+      }
+    }
+  },
+  "financial management- 2020.xlsm": {
+    "expenses": {
+      "Tour": {
+        "2020-03": [
+          { "subcategory": "Trip Food", "amountCents": 20755 },
+          { "subcategory": "Hotel", "amountCents": 7290 },
+          { "subcategory": "Tour Ticket", "amountCents": 10917 },
+          { "subcategory": "Cab", "amountCents": 1977 },
+          { "subcategory": "Car Gas", "amountCents": 6864 },
+          { "subcategory": "Trip Bar", "amountCents": 16850 },
+          { "subcategory": "Car rental", "amountCents": 5040 },
+          { "subcategory": "Net", "amountCents": 4062 }
+        ],
+        "2020-07": [
+          { "subcategory": "Cab", "amountCents": -14900 }
+        ],
+        "2020-08": [
+          { "subcategory": "Personal items", "amountCents": 5945 },
+          { "subcategory": "Trip Food", "amountCents": 13504 },
+          { "subcategory": "Trip Bar", "amountCents": 18831 }
+        ],
+        "2020-09": [
+          { "subcategory": "Trip Bar", "amountCents": 2900 }
+        ],
+        "2020-11": [
+          { "subcategory": "Trip Bar", "amountCents": 8163 },
+          { "subcategory": "Car rental", "amountCents": 8700 },
+          { "subcategory": "Trip Food", "amountCents": 61693 },
+          { "subcategory": "Net", "amountCents": 4062 },
+          { "subcategory": "Personal items", "amountCents": 14482 }
+        ]
+      }
+    }
+  },
+  "financial management- 2021.xlsm": {
+    "expenses": {
+      "Europa": {
+        "2021-09": [
+          { "subcategory": "Trip Food", "amountCents": 7300 },
+          { "subcategory": "Hotel", "amountCents": 7000 },
+          { "subcategory": "Trip Bar", "amountCents": 7754 }
+        ]
+      }
+    }
+  }
+}

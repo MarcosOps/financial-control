@@ -1,0 +1,6 @@
+{
+  "name": "@financial/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Next.js application source; dependencies are installed from the repository root for npm compatibility."
+}

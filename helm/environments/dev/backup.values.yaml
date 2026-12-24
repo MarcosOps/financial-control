@@ -1,0 +1,15 @@
+# Development backups stay separate from production backups on node03.
+nameOverride: financial-control-dev-postgres-backup
+
+existingSecret: financial-control-dev-postgres-secret
+database:
+  host: financial-control-dev-postgres
+
+# Do not compete with the production dump at 03:00.
+schedule: "30 3 * * *"
+retentionDays: 7
+
+storage:
+  persistentVolumeName: financial-control-dev-postgres-backups-pv
+  hostPath: /mnt/data/financial-control-dev-backups
+  nodeName: node03

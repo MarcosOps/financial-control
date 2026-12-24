@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #08090d;
+  --surface: #0d0f14;
+  --raised: #12151c;
+  --line: rgba(148, 163, 184, 0.14);
+  --muted: #9ca3af;
+  --ink: #f8fafc;
+  --electric: #38bdf8;
+  --neon: #a3e635;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--canvas); }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% -10%, rgba(14, 165, 233, 0.18), transparent 28rem),
+    radial-gradient(circle at 95% 0%, rgba(163, 230, 53, 0.08), transparent 25rem),
+    var(--canvas);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button, input, select { font: inherit; }
+
+.panel {
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, rgba(18, 21, 28, 0.96), rgba(10, 12, 17, 0.9));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.7rem;
+  padding: 0.72rem 0.82rem;
+  background: rgba(3, 7, 18, 0.68);
+  color: var(--ink);
+  outline: none;
+}
+
+.field:focus { border-color: var(--electric); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.13); }
+
+.date-filter-field { position: relative; min-width: 0; }
+.date-filter-field .field { min-width: 0; }
+.date-filter-input { padding-right: 2.8rem; color-scheme: dark; }
+.date-filter-input::-webkit-calendar-picker-indicator { opacity: 0; }
+.date-filter-button {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  display: grid;
+  height: 2rem;
+  width: 2rem;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: #7dd3fc;
+  cursor: pointer;
+}
+.date-filter-button:hover, .date-filter-button:focus-visible { background: rgba(56, 189, 248, 0.14); color: #bae6fd; outline: none; }
+
+.label { display: block; margin-bottom: 0.42rem; color: #cbd5e1; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Grid fields remain aligned even when a label wraps to two lines. */
+label > .label { display: flex; min-height: 2rem; align-items: flex-end; }

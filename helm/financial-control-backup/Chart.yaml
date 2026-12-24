@@ -1,0 +1,6 @@
+apiVersion: v2
+name: financial-control-backup
+description: Verified daily PostgreSQL logical backups for Financial Control
+type: application
+version: 0.1.0
+appVersion: "19.0"

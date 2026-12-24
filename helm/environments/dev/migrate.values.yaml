@@ -1,0 +1,12 @@
+# This Job has no access to production credentials or database endpoints.
+nameOverride: financial-control-dev-migrate
+
+image:
+  # The deploy-dev-k8s.sh script replaces this safely at deploy time.
+  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-migrate
+  tag: dev
+  pullPolicy: Always
+
+existingSecret: financial-control-dev-web-secret
+database:
+  host: financial-control-dev-postgres.dev.svc.cluster.local
