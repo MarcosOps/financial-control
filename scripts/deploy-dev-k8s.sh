@@ -27,10 +27,12 @@ elif [[ -n "${1:-}" ]]; then
 fi
 
 # Use two Docker Hub repositories because the web and migration images have
-# distinct commands and targets in the Containerfile.
+# distinct commands and targets in the Containerfile. A caller can override
+# either full image name, but normal use needs only DOCKER_REPO.
 if [[ "${mode}" == "full" ]]; then
-  : "${FINANCIAL_CONTROL_WEB_IMAGE:?Set FINANCIAL_CONTROL_WEB_IMAGE, for example docker.io/USER/financial-control-web}"
-  : "${FINANCIAL_CONTROL_MIGRATE_IMAGE:?Set FINANCIAL_CONTROL_MIGRATE_IMAGE, for example docker.io/USER/financial-control-migrate}"
+  : "${DOCKER_REPO:?Set DOCKER_REPO to your Docker Hub namespace, for example marcosfeitoza}"
+  readonly FINANCIAL_CONTROL_WEB_IMAGE="${FINANCIAL_CONTROL_WEB_IMAGE:-docker.io/${DOCKER_REPO}/financial-control-web}"
+  readonly FINANCIAL_CONTROL_MIGRATE_IMAGE="${FINANCIAL_CONTROL_MIGRATE_IMAGE:-docker.io/${DOCKER_REPO}/financial-control-migrate}"
 fi
 
 require_command() {
@@ -57,6 +59,24 @@ run_helm() {
     --values "${environment_values}" \
     --wait \
     --timeout 5m
+}
+
+login_to_docker_hub() {
+  # DOCKER_PASSWORD is optional: an existing `podman login docker.io` session
+  # is reused. When supplied, the password travels only through stdin and is
+  # never rendered in the command line or log output.
+  if [[ -n "${DOCKER_PASSWORD:-}" ]]; then
+    : "${DOCKER_USERNAME:?Set DOCKER_USERNAME when DOCKER_PASSWORD is set}"
+    printf '%s' "${DOCKER_PASSWORD}" | podman login docker.io \
+      --username "${DOCKER_USERNAME}" \
+      --password-stdin >/dev/null
+    return
+  fi
+
+  if ! podman login --get-login docker.io >/dev/null 2>&1; then
+    echo "Docker Hub authentication is required. Run: podman login docker.io" >&2
+    exit 1
+  fi
 }
 
 for command in kubectl helm; do
@@ -97,6 +117,9 @@ if [[ "${mode}" == "bootstrap" ]]; then
 fi
 
 check_secret "${DEV_NAMESPACE}" financial-control-dev-web-secret
+
+echo "==> Authenticating with Docker Hub as an image publisher"
+login_to_docker_hub
 
 echo "==> Validating application before Dev image build"
 npm run lint
