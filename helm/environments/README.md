@@ -21,7 +21,9 @@ resource names, secrets, services, volumes, hosts and Helm releases.
 Production image fields are intentionally placeholders until the source is in
 its permanent Git repository and CircleCI publishes immutable images. Do not
 apply the `prd` values manually today; the installed bootstrap release remains
-the working production baseline.
+the working production baseline. When `image.digest` is populated, charts use
+`repository@sha256:...` and intentionally ignore `image.tag`; this is the PRD
+pinning mechanism. Development leaves `image.digest` blank and uses `:dev`.
 
 ## Development
 
@@ -98,11 +100,19 @@ Dev migration, and checks the Dev ingress. It does not execute any command
 against production resource names.
 
 ```bash
-export FINANCIAL_CONTROL_WEB_IMAGE=docker.io/YOUR_DOCKERHUB_USER/financial-control-web
-export FINANCIAL_CONTROL_MIGRATE_IMAGE=docker.io/YOUR_DOCKERHUB_USER/financial-control-migrate
+export DOCKER_REPO=YOUR_DOCKERHUB_USER
+# Either login interactively, or use the non-interactive environment values:
+export DOCKER_USERNAME=YOUR_DOCKERHUB_USER
+export DOCKER_PASSWORD='your Docker Hub access token'
 
 ./scripts/deploy-dev-k8s.sh
 ```
+
+The script derives `docker.io/$DOCKER_REPO/financial-control-web:dev` and
+`docker.io/$DOCKER_REPO/financial-control-migrate:dev`. Full image names may
+still be overridden through `FINANCIAL_CONTROL_WEB_IMAGE` and
+`FINANCIAL_CONTROL_MIGRATE_IMAGE` if a future registry needs a different path.
+Use a Docker Hub access token, not an account password, for `DOCKER_PASSWORD`.
 
 Ensure DNS or `/etc/hosts` resolves `financial-control-dev.casa` to the NGINX
 Ingress address before opening it in a browser.
@@ -114,3 +124,16 @@ The future `main` pipeline will publish immutable commit-tagged images, update
 the production image values in Git, and let Argo CD perform: pre-migration
 backup, migration, then production web rollout. CircleCI will not call
 `kubectl` directly for production.
+
+## Production migration guard
+
+The production migration chart is deployed into `postgresql`, alongside the
+database and its backup PVC. On each explicit Argo migration sync, it runs a
+`PreSync` Job on `node03` first. That Job writes and validates a new custom
+format dump in the existing backup volume. If it fails, Argo does not reach the
+subsequent migration `Sync` hook. The migration uses
+`financial-control-postgres-secret` and the in-namespace
+`financial-control-postgres` Service; it never reads an `app` namespace secret.
+
+This protects an explicit migration sync. Coordinating an automatic migration
+sync before an automatic Web sync is the next CI/CD orchestration step.

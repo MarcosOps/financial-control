@@ -1,13 +1,21 @@
-# Production image values will be updated by CircleCI with an immutable commit
-# tag or digest. The existing manually bootstrapped release is not changed by
-# adding this file.
 nameOverride: financial-control-migrate
-existingSecret: financial-control-web-secret
+
+existingSecret: financial-control-postgres-secret
+
 database:
-  host: financial-control-postgres.postgresql.svc.cluster.local
+  host: financial-control-postgres
 
 image:
   repository: docker.io/marcosfeitoza/financial-control-migrate
   tag: d0ce32b8e8b7
   digest: sha256:f95d41a0fcaeca20438be13f54b596d64112fd2c0922775c6c644424107913e9
   pullPolicy: IfNotPresent
+
+preMigrationBackup:
+  enabled: true
+  storage:
+    claimName: financial-control-postgres-backup
+    nodeName: node03
+    mountPath: /backups
+
+

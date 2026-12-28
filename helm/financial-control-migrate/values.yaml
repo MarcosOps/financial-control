@@ -25,3 +25,24 @@ resources:
   limits:
     cpu: 500m
     memory: 256Mi
+
+# Disabled for Dev by default. Production enables this hook and stores a
+# verified dump on node03 before Argo is allowed to run a migration.
+preMigrationBackup:
+  enabled: false
+  image:
+    repository: postgres
+    tag: 19.0-alpine3.25
+    pullPolicy: IfNotPresent
+  storage:
+    claimName: ""
+    nodeName: node03
+    mountPath: /backups
+  retentionDays: 35
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi

@@ -1,0 +1,82 @@
+{{- if .Values.preMigrationBackup.enabled }}
+{{- $backup := .Values.preMigrationBackup -}}
+{{- $claimName := required "preMigrationBackup.storage.claimName is required when preMigrationBackup.enabled is true" $backup.storage.claimName -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-backup" .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+  annotations:
+    # A failed dump blocks the migration and therefore protects the live schema.
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app.kubernetes.io/name: {{ .Values.nameOverride }}
+    app.kubernetes.io/component: pre-migration-backup
+    app.kubernetes.io/part-of: financial-control
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.nameOverride }}
+        app.kubernetes.io/component: pre-migration-backup
+        app.kubernetes.io/part-of: financial-control
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: {{ $backup.storage.nodeName | quote }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: pg-dump
+          image: "{{ $backup.image.repository }}:{{ $backup.image.tag }}"
+          imagePullPolicy: {{ $backup.image.pullPolicy }}
+          command:
+            - sh
+            - -ec
+            - |
+              timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+              archive="{{ $backup.storage.mountPath }}/financial-control-pre-migration-${timestamp}.dump"
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              pg_dump \
+                --host="$POSTGRES_HOST" \
+                --port="$POSTGRES_PORT" \
+                --username="$POSTGRES_USER" \
+                --format=custom \
+                --compress=9 \
+                --no-owner \
+                --no-privileges \
+                --file="$archive" \
+                "$POSTGRES_DB"
+              pg_restore --list "$archive" >/dev/null
+              find {{ $backup.storage.mountPath }} -type f -name 'financial-control-*.dump' -mtime +{{ $backup.retentionDays }} -delete
+              echo "Verified pre-migration backup created: ${archive}"
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+          env:
+            - name: POSTGRES_HOST
+              value: {{ .Values.database.host | quote }}
+            - name: POSTGRES_PORT
+              value: {{ .Values.database.port | quote }}
+          resources:
+            {{- toYaml $backup.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: backups
+              mountPath: {{ $backup.storage.mountPath | quote }}
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: {{ $claimName }}
+{{- end }}
