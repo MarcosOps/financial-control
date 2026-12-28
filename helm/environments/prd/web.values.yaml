@@ -7,8 +7,8 @@ database:
   host: financial-control-postgres.postgresql.svc.cluster.local
 
 image:
-  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-web
-  tag: REPLACE_WITH_GIT_SHA
+  repository: docker.io/marcosfeitoza/financial-control-web
+  tag: d0ce32b8e8b7
   pullPolicy: IfNotPresent
 
 ingress:
