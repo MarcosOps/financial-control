@@ -6,6 +6,9 @@ image:
   # as docker.io/library/financial-control-web and try to pull it.
   repository: localhost/financial-control-web
   tag: dev
+  # When non-empty, the chart renders repository@digest and does not use tag.
+  # Development deliberately leaves this blank to use its mutable :dev tag.
+  digest: ""
   pullPolicy: IfNotPresent
 
 existingSecret: financial-control-web-secret

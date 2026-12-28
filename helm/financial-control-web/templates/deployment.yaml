@@ -22,7 +22,7 @@ spec:
         runAsGroup: 1000
       containers:
         - name: web
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: {{ include "financial-control-web.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http

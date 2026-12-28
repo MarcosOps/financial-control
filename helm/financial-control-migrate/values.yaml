@@ -6,6 +6,8 @@ image:
   # as docker.io/library/financial-control-migrate and try to pull it.
   repository: localhost/financial-control-migrate
   tag: dev
+  # When non-empty, the chart renders repository@digest and does not use tag.
+  digest: ""
   pullPolicy: IfNotPresent
 
 existingSecret: financial-control-web-secret
