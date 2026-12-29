@@ -120,10 +120,11 @@ Ingress address before opening it in a browser.
 ## Future promotion
 
 After a Dev deployment is validated, changes move to the permanent Git host.
-The future `main` pipeline will publish immutable commit-tagged images, update
-the production image values in Git, and let Argo CD perform: pre-migration
-backup, migration, then production web rollout. CircleCI will not call
-`kubectl` directly for production.
+The `main` pipeline publishes immutable commit-tagged images and updates the
+production image values in Git. Argo CD performs the production reconciliation;
+CircleCI never calls `kubectl` directly. See
+[`docs/cicd.md`](../../docs/cicd.md) for the CircleCI context, image promotion,
+automatic-sync policy and migration compatibility rule.
 
 ## Production migration guard
 

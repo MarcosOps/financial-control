@@ -7,7 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Install first so code-only changes reuse the dependency layer.
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-RUN npm install
+RUN npm ci
 
 COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
@@ -43,7 +43,7 @@ ENV NODE_ENV=production
 
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 COPY db ./db
 COPY scripts/db-config.mjs ./scripts/db-config.mjs

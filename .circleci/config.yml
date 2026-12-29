@@ -1,0 +1,117 @@
+version: 2.1
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.17
+
+jobs:
+  validate:
+    executor: node
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - financial-control-npm-v1-{{ checksum "package-lock.json" }}
+            - financial-control-npm-v1-
+      - run:
+          name: Install locked dependencies
+          command: npm ci
+      - save_cache:
+          key: financial-control-npm-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Lint
+          command: npm run lint
+      - run:
+          name: Unit tests
+          command: npm run test
+      - run:
+          name: Production build
+          command: npm run build
+
+  publish-and-promote-prd:
+    executor: node
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Authenticate Docker Hub
+          command: |
+            set -euo pipefail
+            printf '%s' "$DOCKER_PASSWORD" | docker login docker.io \
+              --username "$DOCKER_USERNAME" \
+              --password-stdin
+      - run:
+          name: Prepare ARM64 Docker builder
+          command: |
+            set -euo pipefail
+            docker run --privileged --rm tonistiigi/binfmt --install arm64
+            if docker buildx inspect financial-control-builder >/dev/null 2>&1; then
+              docker buildx use financial-control-builder
+            else
+              docker buildx create --name financial-control-builder --driver docker-container --use
+            fi
+            docker buildx inspect --bootstrap
+      - run:
+          name: Build and publish immutable ARM64 images
+          command: |
+            set -euo pipefail
+            release_tag="${CIRCLE_SHA1:0:12}"
+            web_image="docker.io/${DOCKER_USERNAME}/financial-control-web:${release_tag}"
+            migrate_image="docker.io/${DOCKER_USERNAME}/financial-control-migrate:${release_tag}"
+
+            docker buildx build \
+              --platform linux/arm64 \
+              --target web \
+              --tag "$web_image" \
+              --metadata-file /tmp/financial-control-web-metadata.json \
+              --push \
+              --file Containerfile .
+
+            docker buildx build \
+              --platform linux/arm64 \
+              --target migrate \
+              --tag "$migrate_image" \
+              --metadata-file /tmp/financial-control-migrate-metadata.json \
+              --push \
+              --file Containerfile .
+
+            web_digest="$(node -e 'const fs=require("fs"); process.stdout.write(JSON.parse(fs.readFileSync("/tmp/financial-control-web-metadata.json", "utf8"))["containerimage.digest"] || "")')"
+            migrate_digest="$(node -e 'const fs=require("fs"); process.stdout.write(JSON.parse(fs.readFileSync("/tmp/financial-control-migrate-metadata.json", "utf8"))["containerimage.digest"] || "")')"
+
+            [[ "$web_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            [[ "$migrate_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+            {
+              printf 'export RELEASE_TAG=%q\n' "$release_tag"
+              printf 'export WEB_IMAGE_DIGEST=%q\n' "$web_digest"
+              printf 'export MIGRATE_IMAGE_DIGEST=%q\n' "$migrate_digest"
+            } >> "$BASH_ENV"
+      - run:
+          name: Promote immutable images through Git
+          command: |
+            set -euo pipefail
+            ./scripts/promote-prd-images.sh \
+              --source-revision "$CIRCLE_SHA1" \
+              --tag "$RELEASE_TAG" \
+              --web-repository "docker.io/${DOCKER_USERNAME}/financial-control-web" \
+              --web-digest "$WEB_IMAGE_DIGEST" \
+              --migrate-repository "docker.io/${DOCKER_USERNAME}/financial-control-migrate" \
+              --migrate-digest "$MIGRATE_IMAGE_DIGEST"
+
+workflows:
+  validate-and-promote:
+    jobs:
+      - validate
+      - publish-and-promote-prd:
+          context:
+            - financial-control-prd-release
+          requires:
+            - validate
+          filters:
+            branches:
+              only:
+                - main
