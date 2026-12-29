@@ -6,6 +6,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Install first so code-only changes reuse the dependency layer.
 COPY package.json ./
+COPY package-lock.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
 RUN npm ci
 
@@ -42,6 +43,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json ./
+COPY package-lock.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
 RUN npm ci --omit=dev
 
