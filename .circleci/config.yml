@@ -94,7 +94,7 @@ jobs:
           name: Promote immutable images through Git
           command: |
             set -euo pipefail
-            ./scripts/promote-prd-images.sh \
+            bash ./scripts/promote-prd-images.sh \
               --source-revision "$CIRCLE_SHA1" \
               --tag "$RELEASE_TAG" \
               --web-repository "docker.io/${DOCKER_USERNAME}/financial-control-web" \
