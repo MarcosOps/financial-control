@@ -10,6 +10,7 @@ aplicacao `financial-control-migrate`.
 | --- | --- | --- |
 | Job `financial-control-migrate-backup` | Apenas em producao, antes da migracao | Cria e valida um dump pre-migracao. |
 | Job `financial-control-migrate` | Em toda sincronizacao explicita da aplicacao de migracao | Executa as migracoes pendentes. |
+| ConfigMap `financial-control-migrate-release` | Permanece no namespace | Registra a imagem promovida e faz o Argo detectar cada novo digest. |
 
 Os dois Jobs recebem credenciais pelo Secret configurado em `existingSecret`.
 Em producao, usam `financial-control-postgres-secret` e acessam o banco pelo
@@ -46,6 +47,12 @@ BeforeHookCreation,HookSucceeded
 Ou seja, o Argo preserva o resultado da operacao em seu historico, mas apaga o
 objeto Kubernetes concluido. Se houver falha, o Job deve permanecer para
 diagnostico.
+
+O ConfigMap de release e propositalmente persistente. Quando o CI atualiza o
+digest da imagem de migration no Git, seu conteudo muda, a Application fica
+`OutOfSync` e o auto-sync executa novamente os hooks de backup e migration.
+Sem esse marcador, uma Application formada somente por hooks removidos apos
+sucesso pode parecer `Synced` mesmo depois de uma nova promocao de imagem.
 
 ## Resultado esperado
 

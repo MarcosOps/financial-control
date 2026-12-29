@@ -1,0 +1,14 @@
+{{- if .Values.releaseMarker.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-release" .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.nameOverride }}
+    app.kubernetes.io/component: migration-release-marker
+    app.kubernetes.io/part-of: financial-control
+data:
+  image: {{ include "financial-control-migrate.image" . | quote }}
+  tag: {{ .Values.image.tag | quote }}
+  digest: {{ .Values.image.digest | default "" | quote }}
+{{- end }}

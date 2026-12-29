@@ -40,7 +40,7 @@ Only the `publish-and-promote-prd` job uses it. Add:
 | --- | --- |
 | `DOCKER_USERNAME` | Docker Hub user, currently `marcosfeitoza`. |
 | `DOCKER_PASSWORD` | Docker Hub access token with read/write access to both image repositories. |
-| `GITHUB_TOKEN` | Fine-grained GitHub token with **Contents: Read and write** only for `MarcosOps/financial-control`. |
+| `GH_TOKEN` | Fine-grained GitHub token with **Contents: Read and write** only for `MarcosOps/financial-control`. `GITHUB_TOKEN` is also accepted as an alternative. |
 
 Never commit these values. CircleCI contexts keep them encrypted and mask them
 in normal job output.
@@ -82,6 +82,11 @@ For automatic delivery, every normal database migration must be
 This is the expand/contract pattern. It keeps the old Web version healthy even
 if it is temporarily running while the migration Application is finishing.
 Every migration sync still makes and validates a pre-migration backup first.
+
+The migration chart also maintains a persistent release-marker ConfigMap. Its
+contents include the promoted migration image digest. This makes each CI image
+promotion a visible GitOps difference, so Argo CD runs the otherwise transient
+hook Jobs automatically.
 
 ## Argo CD configuration required
 

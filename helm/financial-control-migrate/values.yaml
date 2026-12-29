@@ -18,6 +18,12 @@ database:
   host: financial-control-postgres.postgresql.svc.cluster.local
   port: "5432"
 
+# A persistent release marker makes a changed image digest visible to Argo CD.
+# Without it, an Application containing only deleted hook Jobs can look Synced
+# even when its Git revision changed, preventing automatic migrations.
+releaseMarker:
+  enabled: true
+
 nodeSelector:
   kubernetes.io/hostname: node02
 
