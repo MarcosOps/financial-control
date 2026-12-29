@@ -12,6 +12,9 @@ image:
   pullPolicy: IfNotPresent
 
 existingSecret: financial-control-web-secret
+# Names of Kubernetes secrets of type kubernetes.io/dockerconfigjson. These
+# are namespace-local and deliberately managed outside this chart.
+imagePullSecrets: []
 database:
   host: financial-control-postgres.postgresql.svc.cluster.local
   port: "5432"

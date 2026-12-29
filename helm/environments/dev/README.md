@@ -16,6 +16,35 @@ promocao para producao.
 Dev nunca reutiliza Secret, Service, PVC, arquivo de backup ou banco de
 producao.
 
+## Imagem privada do Docker Hub
+
+O Pod Kubernetes nao herda o `podman login` da maquina operadora. A imagem
+privada `financial-control-web` precisa de um `imagePullSecret` dentro do
+namespace que executa o Pod. O deploy Dev cria ou atualiza automaticamente:
+
+```text
+dev/financial-control-dev-dockerhub
+```
+
+Antes do deploy, exporte um token de acesso do Docker Hub (nao a senha da
+conta):
+
+```bash
+export DOCKER_REPO='marcosfeitoza'
+export DOCKER_USERNAME='marcosfeitoza'
+export DOCKER_PASSWORD='docker-hub-access-token'
+```
+
+Para configurar apenas o pull Secret sem fazer deploy:
+
+```bash
+bash ./scripts/configure-registry-pull-secrets.sh --dev
+```
+
+O mesmo utilitario usa `--prd` para criar o Secret de producao nos namespaces
+`app` e `postgresql`; isto sera necessario antes do primeiro pull de imagem
+privada em PRD.
+
 ## Qual versao de PRD o Dev usa
 
 O deploy Dev **nao copia nem restaura PRD automaticamente**. O script

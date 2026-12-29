@@ -17,6 +17,8 @@ readonly DEV_NAMESPACE="${DEV_NAMESPACE:-dev}"
 readonly IMAGE_TAG="${IMAGE_TAG:-dev}"
 readonly INGRESS_IP="${INGRESS_IP:-192.168.8.240}"
 readonly DEV_HOST="${DEV_HOST:-financial-control-dev.casa}"
+readonly HEALTH_CHECK_ATTEMPTS="${HEALTH_CHECK_ATTEMPTS:-12}"
+readonly HEALTH_CHECK_DELAY_SECONDS="${HEALTH_CHECK_DELAY_SECONDS:-5}"
 
 mode="full"
 if [[ "${1:-}" == "--bootstrap" ]]; then
@@ -62,21 +64,14 @@ run_helm() {
 }
 
 login_to_docker_hub() {
-  # DOCKER_PASSWORD is optional: an existing `podman login docker.io` session
-  # is reused. When supplied, the password travels only through stdin and is
-  # never rendered in the command line or log output.
-  if [[ -n "${DOCKER_PASSWORD:-}" ]]; then
-    : "${DOCKER_USERNAME:?Set DOCKER_USERNAME when DOCKER_PASSWORD is set}"
-    printf '%s' "${DOCKER_PASSWORD}" | podman login docker.io \
-      --username "${DOCKER_USERNAME}" \
-      --password-stdin >/dev/null
-    return
-  fi
-
-  if ! podman login --get-login docker.io >/dev/null 2>&1; then
-    echo "Docker Hub authentication is required. Run: podman login docker.io" >&2
-    exit 1
-  fi
+  # The credentials are also used to create the namespace-local Kubernetes
+  # imagePullSecret. A local Podman session alone cannot authorize cluster
+  # nodes to pull a private Docker Hub image.
+  : "${DOCKER_USERNAME:?Set DOCKER_USERNAME to your Docker Hub username}"
+  : "${DOCKER_PASSWORD:?Set DOCKER_PASSWORD to a Docker Hub access token}"
+  printf '%s' "${DOCKER_PASSWORD}" | podman login docker.io \
+    --username "${DOCKER_USERNAME}" \
+    --password-stdin >/dev/null
 }
 
 for command in kubectl helm; do
@@ -120,6 +115,9 @@ check_secret "${DEV_NAMESPACE}" financial-control-dev-web-secret
 
 echo "==> Authenticating with Docker Hub as an image publisher"
 login_to_docker_hub
+
+echo "==> Configuring Dev Kubernetes pull credentials for Docker Hub"
+bash "${SCRIPT_DIR}/configure-registry-pull-secrets.sh" --dev
 
 echo "==> Validating application before Dev image build"
 npm run lint
@@ -170,8 +168,24 @@ kubectl -n "${DEV_NAMESPACE}" rollout restart deployment/financial-control-dev-w
 kubectl -n "${DEV_NAMESPACE}" rollout status deployment/financial-control-dev-web --timeout=180s
 
 echo "==> Checking Dev health through the ingress"
+for attempt in $(seq 1 "${HEALTH_CHECK_ATTEMPTS}"); do
+  if health_response="$(curl --fail --silent \
+    --header "Host: ${DEV_HOST}" \
+    "http://${INGRESS_IP}/api/health")"; then
+    echo "${health_response}"
+    echo
+    echo "Dev deployment is ready: http://${DEV_HOST}"
+    exit 0
+  fi
+
+  if [[ "${attempt}" -lt "${HEALTH_CHECK_ATTEMPTS}" ]]; then
+    echo "Ingress health check is not ready yet (${attempt}/${HEALTH_CHECK_ATTEMPTS}); retrying in ${HEALTH_CHECK_DELAY_SECONDS}s..."
+    sleep "${HEALTH_CHECK_DELAY_SECONDS}"
+  fi
+done
+
+echo "Dev deployment completed, but the ingress health check did not succeed after $((HEALTH_CHECK_ATTEMPTS * HEALTH_CHECK_DELAY_SECONDS)) seconds." >&2
 curl --fail --silent --show-error \
   --header "Host: ${DEV_HOST}" \
   "http://${INGRESS_IP}/api/health"
-echo
 echo "Dev deployment is ready: http://${DEV_HOST}"

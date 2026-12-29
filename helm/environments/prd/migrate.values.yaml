@@ -1,6 +1,8 @@
 nameOverride: financial-control-migrate
 
 existingSecret: financial-control-postgres-secret
+imagePullSecrets:
+  - financial-control-dockerhub
 
 database:
   host: financial-control-postgres

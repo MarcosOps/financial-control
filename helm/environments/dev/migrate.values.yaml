@@ -8,5 +8,7 @@ image:
   pullPolicy: Always
 
 existingSecret: financial-control-dev-web-secret
+imagePullSecrets:
+  - financial-control-dev-dockerhub
 database:
   host: financial-control-dev-postgres.dev.svc.cluster.local
