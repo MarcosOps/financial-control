@@ -180,7 +180,10 @@ Para o uso diario, nao e necessario copiar nenhum dump. Basta rodar:
 
 Ele usa o banco Dev ja existente, executa validacoes, publica as imagens
 `financial-control-web:dev` e `financial-control-migrate:dev`, aplica a
-migration Dev e atualiza apenas os recursos do namespace `dev`.
+migration Dev e atualiza apenas os recursos do namespace `dev`. Como `:dev` e
+uma tag mutavel, o script reinicia explicitamente apenas o Deployment Web Dev
+apos o push; isso garante que o novo Pod baixe a imagem que acabou de ser
+publicada.
 
 ## Como conferir o ambiente Dev
 

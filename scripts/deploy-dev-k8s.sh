@@ -162,6 +162,11 @@ helm upgrade --install financial-control-dev-web \
   --set-string image.tag="${IMAGE_TAG}" \
   --wait --timeout 5m
 
+# Development deliberately publishes a mutable :dev tag. Helm sees the same
+# Deployment spec on consecutive runs, so it would not otherwise create a new
+# Pod to pull the newly published image. This targets only the Dev deployment.
+echo "==> Restarting Dev web pods to pull the published ${IMAGE_TAG} image"
+kubectl -n "${DEV_NAMESPACE}" rollout restart deployment/financial-control-dev-web
 kubectl -n "${DEV_NAMESPACE}" rollout status deployment/financial-control-dev-web --timeout=180s
 
 echo "==> Checking Dev health through the ingress"
