@@ -20,7 +20,8 @@ Usage:
     --migrate-digest <sha256:digest>
 
 Required environment:
-  GITHUB_TOKEN  Fine-grained GitHub token with Contents read/write access to
+  GH_TOKEN or GITHUB_TOKEN
+                Fine-grained GitHub token with Contents read/write access to
                 MarcosOps/financial-control. It is used only for git push.
 EOF
 }
@@ -65,7 +66,8 @@ for digest in "${web_digest}" "${migrate_digest}"; do
   fi
 done
 
-: "${GITHUB_TOKEN:?Set GITHUB_TOKEN to a GitHub fine-grained token with Contents read/write permission}"
+github_token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+: "${github_token:?Set GH_TOKEN or GITHUB_TOKEN to a GitHub fine-grained token with Contents read/write permission}"
 
 command -v git >/dev/null 2>&1 || { echo "Required command is not available: git" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { echo "Required command is not available: node" >&2; exit 1; }
@@ -126,5 +128,5 @@ git add "${PRD_VALUES_DIR}/web.values.yaml" "${PRD_VALUES_DIR}/migrate.values.ya
 git commit -m "chore(release): promote images ${release_tag} [skip ci]"
 
 repository_slug="${GITHUB_REPOSITORY:-${CIRCLE_PROJECT_USERNAME:-MarcosOps}/${CIRCLE_PROJECT_REPONAME:-financial-control}}"
-git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${repository_slug}.git"
+git remote set-url origin "https://x-access-token:${github_token}@github.com/${repository_slug}.git"
 git push origin HEAD:main
