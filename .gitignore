@@ -18,7 +18,9 @@ config/postgres.env
 backup/
 backups/
 *.dump
+# SQL dumps remain local, but schema migrations are application source code.
 *.sql
+!db/migrations/*.sql
 *.sql.gz
 *.backup
 

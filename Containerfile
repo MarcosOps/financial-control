@@ -47,7 +47,9 @@ COPY package-lock.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
 RUN npm ci --omit=dev
 
-COPY db ./db
+COPY db/migrations ./db/migrations
+RUN test -d /app/db/migrations && \
+  test -n "$(find /app/db/migrations -maxdepth 1 -type f -name '*.sql' -print -quit)"
 COPY scripts/db-config.mjs ./scripts/db-config.mjs
 COPY scripts/db-migrate.mjs ./scripts/db-migrate.mjs
 
