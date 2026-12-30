@@ -6,9 +6,9 @@ imagePullSecrets:
   - financial-control-dockerhub
 
 image:
-  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-migrate
-  tag: REPLACE_WITH_GIT_SHA
-  digest: ""
+  repository: docker.io/marcosfeitoza/financial-control-migrate
+  tag: 4a8262422ae6
+  digest: sha256:b0e71a8cb8cc5386c915d7137c0235b8e288d70cdfc7f83c43dd2f165b6795c4
   pullPolicy: IfNotPresent
 
 service:
