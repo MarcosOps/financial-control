@@ -9,8 +9,8 @@ database:
 
 image:
   repository: docker.io/marcosfeitoza/financial-control-migrate
-  tag: 078a15c79d0b
-  digest: sha256:dac65f21d0d2e1681813fad1ee1e6a9e2a1fcf168077d62af26086b65434a193
+  tag: 43cee429972b
+  digest: sha256:1ebe00740c62ba5a995fcc4e9a6f871d906b457ae6b4a06c60b44308091c5ddf
   pullPolicy: IfNotPresent
 
 preMigrationBackup:
