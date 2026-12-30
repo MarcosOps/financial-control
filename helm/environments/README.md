@@ -16,7 +16,8 @@ resource names, secrets, services, volumes, hosts and Helm releases.
 
 - `financial-control-web` at `financial-control.casa`;
 - `financial-control-postgres` and its dedicated PV/PVC;
-- `financial-control-migrate` and `financial-control-postgres-backup`.
+- `financial-control-migrate`, `financial-control-postgres-backup` and
+  `financial-control-investment-snapshots`.
 
 Production image fields are intentionally placeholders until the source is in
 its permanent Git repository and CircleCI publishes immutable images. Do not
@@ -35,6 +36,8 @@ pinning mechanism. Development leaves `image.digest` blank and uses `:dev`.
 - `financial-control-dev-postgres-backup` on `node03` at
   `/mnt/data/financial-control-dev-backups` with seven-day retention;
 - distinct Dev-only SealedSecrets.
+- `financial-control-dev-investment-snapshots`, which calls only the Dev Web
+  Service and uses a separate Dev-only token.
 
 Production secrets, PVs, backup files and services are never reused by Dev.
 

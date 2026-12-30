@@ -84,3 +84,50 @@ Apply only the encrypted Dev manifests:
 kubectl apply -f helm/secrets/dev.postgres.sealedsecret.yaml
 kubectl apply -f helm/secrets/dev.web.sealedsecret.yaml
 ```
+
+## Investment snapshot token
+
+The monthly investment-snapshot Job calls a protected internal Web endpoint.
+It needs a token independent from PostgreSQL credentials. Create one Secret in
+production `app` and another in `dev`; do not reuse the token across
+environments.
+
+Run from the repository on the Mac that has `kubectl` and `kubeseal` for
+`pik8s`:
+
+```bash
+for namespace in app dev; do
+  token="$(openssl rand -hex 32)"
+  secret_name="financial-control-$([ "$namespace" = app ] && echo snapshot || echo dev-snapshot)-secret"
+  output="helm/secrets/$([ "$namespace" = app ] && echo app || echo dev).snapshot.sealedsecret.yaml"
+
+  kubectl -n "$namespace" create secret generic "$secret_name" \
+    --from-literal=SNAPSHOT_JOB_TOKEN="$token" \
+    --dry-run=client -o yaml \
+  | kubeseal --format yaml \
+      --controller-name sealed-secrets \
+      --controller-namespace kube-system \
+      --namespace "$namespace" \
+      --name "$secret_name" \
+  > "$output"
+done
+unset token
+```
+
+Apply the encrypted manifests before deploying the Web chart or the snapshot
+chart:
+
+```bash
+kubectl apply -f helm/secrets/app.snapshot.sealedsecret.yaml
+kubectl apply -f helm/secrets/dev.snapshot.sealedsecret.yaml
+```
+
+Expected Secrets:
+
+| Namespace | Secret |
+| --- | --- |
+| `app` | `financial-control-snapshot-secret` |
+| `dev` | `financial-control-dev-snapshot-secret` |
+
+The token is injected only into the Web Deployment and its matching CronJob.
+It is never written into Helm values, Job logs, or application responses.

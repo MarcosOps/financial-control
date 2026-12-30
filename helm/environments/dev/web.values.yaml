@@ -9,6 +9,7 @@ image:
   pullPolicy: Always
 
 existingSecret: financial-control-dev-web-secret
+snapshotJobSecret: financial-control-dev-snapshot-secret
 imagePullSecrets:
   - financial-control-dev-dockerhub
 database:

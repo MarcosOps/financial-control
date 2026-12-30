@@ -1,9 +1,7 @@
 nameOverride: financial-control-migrate
-
 existingSecret: financial-control-postgres-secret
 imagePullSecrets:
   - financial-control-dockerhub
-
 database:
   host: financial-control-postgres
 
@@ -19,5 +17,3 @@ preMigrationBackup:
     claimName: financial-control-postgres-backup
     nodeName: node03
     mountPath: /backups
-
-

@@ -1,0 +1,15 @@
+# Production monthly-close collector. CircleCI pins this to the same immutable
+# operations image as the migration Job.
+nameOverride: financial-control-investment-snapshots
+existingSecret: financial-control-snapshot-secret
+imagePullSecrets:
+  - financial-control-dockerhub
+
+image:
+  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-migrate
+  tag: REPLACE_WITH_GIT_SHA
+  digest: ""
+  pullPolicy: IfNotPresent
+
+service:
+  url: http://financial-control-web.app.svc.cluster.local

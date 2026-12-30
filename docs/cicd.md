@@ -59,10 +59,16 @@ It obtains their OCI digests and writes both `tag` and `digest` to:
 ```text
 helm/environments/prd/web.values.yaml
 helm/environments/prd/migrate.values.yaml
+helm/environments/prd/investment-snapshots.values.yaml
 ```
 
 The Helm charts deploy `repository@sha256:...`; the tag remains provenance for
 humans. A tag can move, but a digest cannot.
+
+The snapshot CronJob deliberately uses the same immutable operations image as
+the migration Job. It only calls the protected internal snapshot endpoint; it
+does not receive database credentials. See
+[`helm/financial-control-investment-snapshots/README.md`](../helm/financial-control-investment-snapshots/README.md).
 
 ## Production migration compatibility rule
 

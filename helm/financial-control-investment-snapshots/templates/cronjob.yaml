@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "financial-control-investment-snapshots.name" . }}
+  labels:
+    {{- include "financial-control-investment-snapshots.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  timeZone: {{ .Values.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 43200
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            {{- include "financial-control-investment-snapshots.labels" . | nindent 12 }}
+        spec:
+          restartPolicy: OnFailure
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- range . }}
+            - name: {{ . | quote }}
+            {{- end }}
+          {{- end }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: capture-month-end
+              image: {{ include "financial-control-investment-snapshots.image" . | quote }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["node", "scripts/capture-month-end-snapshots.mjs"]
+              env:
+                - name: SNAPSHOT_SERVICE_URL
+                  value: {{ .Values.service.url | quote }}
+                - name: SNAPSHOT_TIME_ZONE
+                  value: {{ .Values.timeZone | quote }}
+                - name: SNAPSHOT_JOB_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.existingSecret | quote }}
+                      key: SNAPSHOT_JOB_TOKEN
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true

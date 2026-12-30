@@ -114,17 +114,19 @@ update_image_values "${PRD_VALUES_DIR}/web.values.yaml" \
   "${web_repository}" "${release_tag}" "${web_digest}"
 update_image_values "${PRD_VALUES_DIR}/migrate.values.yaml" \
   "${migrate_repository}" "${release_tag}" "${migrate_digest}"
+update_image_values "${PRD_VALUES_DIR}/investment-snapshots.values.yaml" \
+  "${migrate_repository}" "${release_tag}" "${migrate_digest}"
 
 git diff --check
 
-if git diff --quiet -- "${PRD_VALUES_DIR}/web.values.yaml" "${PRD_VALUES_DIR}/migrate.values.yaml"; then
+if git diff --quiet -- "${PRD_VALUES_DIR}/web.values.yaml" "${PRD_VALUES_DIR}/migrate.values.yaml" "${PRD_VALUES_DIR}/investment-snapshots.values.yaml"; then
   echo "PRD image references already match the requested immutable digests."
   exit 0
 fi
 
 git config user.name "financial-control-ci"
 git config user.email "financial-control-ci@users.noreply.github.com"
-git add "${PRD_VALUES_DIR}/web.values.yaml" "${PRD_VALUES_DIR}/migrate.values.yaml"
+git add "${PRD_VALUES_DIR}/web.values.yaml" "${PRD_VALUES_DIR}/migrate.values.yaml" "${PRD_VALUES_DIR}/investment-snapshots.values.yaml"
 git commit -m "chore(release): promote images ${release_tag} [skip ci]"
 
 repository_slug="${GITHUB_REPOSITORY:-${CIRCLE_PROJECT_USERNAME:-MarcosOps}/${CIRCLE_PROJECT_REPONAME:-financial-control}}"

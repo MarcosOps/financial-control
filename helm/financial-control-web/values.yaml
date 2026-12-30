@@ -12,6 +12,9 @@ image:
   pullPolicy: IfNotPresent
 
 existingSecret: financial-control-web-secret
+# Dedicated secret shared only with the month-end CronJob. Environment values
+# enable it; keeping the base empty preserves the original bootstrap chart.
+snapshotJobSecret: ""
 # Names of Kubernetes secrets of type kubernetes.io/dockerconfigjson. These
 # are namespace-local and deliberately managed outside this chart.
 imagePullSecrets: []

@@ -3,9 +3,9 @@
 # adding this file.
 nameOverride: financial-control-web
 existingSecret: financial-control-web-secret
+snapshotJobSecret: financial-control-snapshot-secret
 imagePullSecrets:
   - financial-control-dockerhub
-
 database:
   host: financial-control-postgres.postgresql.svc.cluster.local
 

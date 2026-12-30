@@ -55,10 +55,12 @@ check_secret() {
 
 run_helm() {
   local release="$1" chart="$2" namespace="$3" environment_values="$4"
+  shift 4
   helm upgrade --install "${release}" "${chart}" \
     --namespace "${namespace}" \
     --create-namespace \
     --values "${environment_values}" \
+    "$@" \
     --wait \
     --timeout 5m
 }
@@ -112,6 +114,7 @@ if [[ "${mode}" == "bootstrap" ]]; then
 fi
 
 check_secret "${DEV_NAMESPACE}" financial-control-dev-web-secret
+check_secret "${DEV_NAMESPACE}" financial-control-dev-snapshot-secret
 
 echo "==> Authenticating with Docker Hub as an image publisher"
 login_to_docker_hub
@@ -149,6 +152,14 @@ helm upgrade --install financial-control-dev-migrate \
   --set-string image.repository="${FINANCIAL_CONTROL_MIGRATE_IMAGE}" \
   --set-string image.tag="${IMAGE_TAG}" \
   --wait --wait-for-jobs --timeout 5m
+
+echo "==> Applying Dev investment month-end snapshot schedule"
+run_helm financial-control-dev-investment-snapshots \
+  "${HELM_DIR}/financial-control-investment-snapshots" \
+  "${DEV_NAMESPACE}" \
+  "${DEV_VALUES_DIR}/investment-snapshots.values.yaml" \
+  --set-string image.repository="${FINANCIAL_CONTROL_MIGRATE_IMAGE}" \
+  --set-string image.tag="${IMAGE_TAG}"
 
 echo "==> Deploying Dev web application"
 helm upgrade --install financial-control-dev-web \

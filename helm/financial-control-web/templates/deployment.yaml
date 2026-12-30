@@ -40,6 +40,13 @@ spec:
           env:
             - name: NODE_ENV
               value: production
+            {{- if .Values.snapshotJobSecret }}
+            - name: SNAPSHOT_JOB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.snapshotJobSecret | quote }}
+                  key: SNAPSHOT_JOB_TOKEN
+            {{- end }}
             - name: POSTGRES_HOST
               value: {{ .Values.database.host | quote }}
             - name: POSTGRES_PORT

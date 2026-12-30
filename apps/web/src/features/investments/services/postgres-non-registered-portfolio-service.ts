@@ -207,13 +207,13 @@ async function reportFromRows(targetAccount: PortfolioAccount = account): Promis
   return { account: targetAccount, summary, positions, activities, snapshots, dividendEntries };
 }
 
-async function persistSnapshot(report: PortfolioReport) {
+async function persistSnapshot(report: PortfolioReport, snapshotDate?: string) {
   if (report.summary.marketValue === undefined) return;
   await getPostgres().query(`
     INSERT INTO investment_account_snapshots (account_code, snapshot_date, market_value_cents, book_cost_cents, dividends_cents, quote_coverage)
-    VALUES ($1, CURRENT_DATE, $2, $3, $4, $5)
+    VALUES ($1, COALESCE($2::date, CURRENT_DATE), $3, $4, $5, $6)
     ON CONFLICT (account_code, snapshot_date) DO UPDATE SET market_value_cents = EXCLUDED.market_value_cents, book_cost_cents = EXCLUDED.book_cost_cents, dividends_cents = EXCLUDED.dividends_cents, quote_coverage = EXCLUDED.quote_coverage, updated_at = NOW()
-  `, [report.account, cents(report.summary.marketValue), cents(report.summary.bookCost), cents(report.summary.dividends), report.summary.positionsWithQuotes]);
+  `, [report.account, snapshotDate ?? null, cents(report.summary.marketValue), cents(report.summary.bookCost), cents(report.summary.dividends), report.summary.positionsWithQuotes]);
 }
 
 async function historicalClose(yahooFinance: YahooFinanceClient, symbol: string, snapshotDate: string) {
@@ -223,13 +223,18 @@ async function historicalClose(yahooFinance: YahooFinanceClient, symbol: string,
   const finish = new Date(end);
   finish.setUTCDate(finish.getUTCDate() + 1);
   const chart = await yahooFinance.chart(symbol, { period1: isoDate(start), period2: isoDate(finish), interval: "1d" });
-  const close = [...chart.quotes].reverse().map((item) => Number(item.close)).find((value) => Number.isFinite(value) && value > 0);
+  const close = chart.quotes
+    .filter((item) => isoDate(item.date) <= snapshotDate)
+    .sort((left, right) => left.date.getTime() - right.date.getTime())
+    .map((item) => Number(item.close))
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .at(-1);
   if (close === undefined) throw new Error(`${symbol}: no closing price was available for ${snapshotDate}`);
   return { close, currency: chart.meta.currency ?? "CAD" };
 }
 
-async function persistPreviousMonthClose(yahooFinance: YahooFinanceClient, targetAccount: PortfolioAccount = account) {
-  const snapshotDate = isoDate(previousMonthEnd());
+async function persistHistoricalMonthEnd(yahooFinance: YahooFinanceClient, snapshotDate: string, targetAccount: PortfolioAccount = account) {
+  if (!validDate(snapshotDate)) throw new Error("Month-end snapshot date is invalid.");
   const database = getPostgres();
   const exists = await database.query<{ exists: boolean }>(`SELECT EXISTS(SELECT 1 FROM investment_account_snapshots WHERE account_code = $1 AND snapshot_date = $2::date) AS exists`, [targetAccount, snapshotDate]);
   if (exists.rows[0]?.exists) return [] as string[];
@@ -263,6 +268,10 @@ async function persistPreviousMonthClose(yahooFinance: YahooFinanceClient, targe
     ON CONFLICT (account_code, snapshot_date) DO NOTHING
   `, [targetAccount, snapshotDate, cents(marketValue), cents(bookCost), cents(dividends), historicalQuotes.length]);
   return [] as string[];
+}
+
+async function persistPreviousMonthClose(yahooFinance: YahooFinanceClient, targetAccount: PortfolioAccount = account) {
+  return persistHistoricalMonthEnd(yahooFinance, isoDate(previousMonthEnd()), targetAccount);
 }
 
 export const postgresPortfolioService = {
@@ -299,7 +308,8 @@ export const postgresPortfolioService = {
     if (!result.rowCount) throw new Error("Investment activity was not found or was already deleted.");
   },
 
-  async refreshQuotes(targetAccount: PortfolioAccount) {
+  async refreshQuotes(targetAccount: PortfolioAccount, options: { snapshotDate?: string; capturePreviousMonth?: boolean } = {}) {
+    if (options.snapshotDate && !validDate(options.snapshotDate)) throw new Error("Snapshot date is invalid.");
     const before = await reportFromRows(targetAccount);
     const symbols = before.positions.map((position) => position.symbol).filter((symbol) => !symbolsWithoutPublicQuote.has(symbol));
     if (!symbols.length) return before;
@@ -329,9 +339,32 @@ export const postgresPortfolioService = {
       await getPostgres().query(`INSERT INTO investment_price_quotes (symbol, provider_symbol, price, quote_currency, cad_fx_rate, observed_at, provider) VALUES ($1, $2, $3, $4, $5, $6::timestamptz, $7) ON CONFLICT (symbol) DO UPDATE SET provider_symbol = EXCLUDED.provider_symbol, price = EXCLUDED.price, quote_currency = EXCLUDED.quote_currency, cad_fx_rate = EXCLUDED.cad_fx_rate, observed_at = EXCLUDED.observed_at, provider = EXCLUDED.provider, updated_at = NOW()`, [price.symbol, price.providerSymbol, price.price, price.currency, price.cadFxRate, now, price.provider]);
     }
     const report = await reportFromRows(targetAccount);
-    await persistSnapshot(report);
-    const closeWarnings = await persistPreviousMonthClose(yahooFinance, targetAccount);
+    await persistSnapshot(report, options.snapshotDate);
+    const closeWarnings = options.capturePreviousMonth === false
+      ? []
+      : await persistPreviousMonthClose(yahooFinance, targetAccount);
     return { ...(await reportFromRows(targetAccount)), quoteWarnings: [...warnings, ...closeWarnings] };
+  },
+
+  async captureMonthEnd(snapshotDate: string, mode: "close" | "recover") {
+    if (!validDate(snapshotDate)) throw new Error("Month-end snapshot date is invalid.");
+    const accounts: PortfolioAccount[] = ["TFSA", "RRSP_WEALTHSIMPLE", "NON_REGISTERED", "CRYPTO"];
+    const yahooFinance = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
+    const failures: string[] = [];
+    for (const targetAccount of accounts) {
+      try {
+        if (mode === "close") {
+          await this.refreshQuotes(targetAccount, { snapshotDate, capturePreviousMonth: false });
+        } else {
+          const warnings = await persistHistoricalMonthEnd(yahooFinance, snapshotDate, targetAccount);
+          if (warnings.length) throw new Error(warnings.join(" "));
+        }
+      } catch (error) {
+        failures.push(`${targetAccount}: ${error instanceof Error ? error.message : "Unknown snapshot failure"}`);
+      }
+    }
+    if (failures.length) throw new Error(failures.join(" "));
+    return accounts;
   },
 };
 

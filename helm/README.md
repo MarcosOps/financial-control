@@ -18,6 +18,7 @@ ending in `-dev` and is deployed manually with
 | `financial-control-migrate` | `app` | One-time Node migration Job, run only after the database is healthy. |
 | `financial-control-web` | `app` | Next.js UI/API, Service and NGINX Ingress. |
 | `financial-control-backup` | `postgresql` | Daily verified PostgreSQL dump, stored on a different Raspberry Pi. |
+| `financial-control-investment-snapshots` | `app` | Daily scheduler that guarantees month-end investment snapshots. |
 
 The existing `postgresql/postgresql` workload is not reused or modified. This
 deployment creates `financial-control-postgres` with an independent volume and

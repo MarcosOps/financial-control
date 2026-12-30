@@ -12,9 +12,14 @@ promocao para producao.
 | Backups | `/mnt/data/financial-control-backups` no `node03` | `/mnt/data/financial-control-dev-backups` no `node03` |
 | Aplicacao | `financial-control.casa` | `financial-control-dev.casa` |
 | Imagens | digest imutavel em PRD | tag mutavel `:dev` |
+| Token de snapshots | `financial-control-snapshot-secret` | `financial-control-dev-snapshot-secret` |
 
 Dev nunca reutiliza Secret, Service, PVC, arquivo de backup ou banco de
 producao.
+
+O Job `financial-control-dev-investment-snapshots` tambem e isolado: chama
+somente `financial-control-dev-web.dev.svc.cluster.local` e nunca o Web ou
+banco de producao.
 
 ## Imagem privada do Docker Hub
 

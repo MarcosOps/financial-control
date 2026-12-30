@@ -1,0 +1,14 @@
+# Dev uses the mutable operations image and never contacts the production Web
+# Service or production database.
+nameOverride: financial-control-dev-investment-snapshots
+existingSecret: financial-control-dev-snapshot-secret
+imagePullSecrets:
+  - financial-control-dev-dockerhub
+
+image:
+  repository: REPLACE_WITH_DOCKERHUB_USER/financial-control-migrate
+  tag: dev
+  pullPolicy: Always
+
+service:
+  url: http://financial-control-dev-web.dev.svc.cluster.local
