@@ -11,8 +11,8 @@ database:
 
 image:
   repository: docker.io/marcosfeitoza/financial-control-web
-  tag: 4a8262422ae6
-  digest: sha256:ae07cbb21c5d03c19e544d2b7929cc6d9a52c9dcb33a21c6424c7eadb9c0e28e
+  tag: abbad5bc9a6a
+  digest: sha256:f621632a58caf7889687b5a16d92fde39dc3b8fd6f7fd0df443be32de7d9fb4a
   pullPolicy: IfNotPresent
 
 ingress:
