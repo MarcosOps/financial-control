@@ -61,7 +61,7 @@ with Diagram(
             db_pvc = PVC("Database PVC\nReadWriteOnce")
             db_pv = PV("node02 hostPath\n/mnt/data/financial-control-postgres")
 
-            backup = Job("CronJob: pg_dump\ndaily 03:00 Toronto\nruns on node03")
+            backup = Job("CronJob: pg_dump\ndaily 12:00 Toronto\nruns on node03")
             backup_pvc = PVC("Backup PVC\nReadWriteOnce")
             backup_pv = PV("node03 hostPath\n/mnt/data/financial-control-backups")
 

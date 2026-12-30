@@ -12,7 +12,7 @@ database:
   host: financial-control-postgres
   port: "5432"
 
-schedule: "0 3 * * *"
+schedule: "0 12 * * *"
 timeZone: America/Toronto
 retentionDays: 35
 

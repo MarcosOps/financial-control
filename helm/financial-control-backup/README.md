@@ -20,7 +20,7 @@ acessar o banco. Nenhuma senha fica nos valores do Helm.
 - Namespace de producao: `postgresql`.
 - No fixado: `node03`.
 - Diretorio no host: `/mnt/data/financial-control-backups`.
-- Agenda: `0 3 * * *`, todos os dias as **03:00** no fuso
+- Agenda: `0 12 * * *`, todos os dias as **12:00** no fuso
   `America/Toronto`.
 - Retencao: dumps com mais de 35 dias sao removidos pelo proprio Job.
 
@@ -77,7 +77,7 @@ sudo ls -lht /mnt/data/financial-control-backups/
 
 ```mermaid
 flowchart LR
-  CRON[CronJob\n03:00 America/Toronto] --> JOB[Backup Job\nnode03]
+  CRON[CronJob\n12:00 America/Toronto] --> JOB[Backup Job\nnode03]
   JOB -->|pg_dump + verificacao| DB[(PostgreSQL\nnode02)]
   JOB --> DUMPS[PV/PVC\n/mnt/data/financial-control-backups\nnode03]
 ```

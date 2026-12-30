@@ -5,7 +5,7 @@ existingSecret: financial-control-dev-postgres-secret
 database:
   host: financial-control-dev-postgres
 
-# Do not compete with the production dump at 03:00.
+# Dev keeps its own early-morning window; Production runs at 12:00 Toronto.
 schedule: "30 3 * * *"
 retentionDays: 7
 

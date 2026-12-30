@@ -43,7 +43,7 @@ provide.
 
 ## Backup policy
 
-The backup chart runs at **03:00 America/Toronto every day**. It runs on
+The backup chart runs at **12:00 America/Toronto every day**. It runs on
 `node03`, connects to PostgreSQL over the Kubernetes Service, writes a compact
 custom-format `pg_dump` archive to `/mnt/data/financial-control-backups` on
 node03, verifies that archive with `pg_restore --list`, and keeps the most
