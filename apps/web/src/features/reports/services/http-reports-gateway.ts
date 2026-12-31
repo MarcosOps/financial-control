@@ -1,6 +1,6 @@
 "use client";
 
-import type { BalanceOfYearsReport, BudgetReport, CashFlowReport, ExpenseComparisonReport, ExpenseReport, ExpenseTimelineReport, IncomeAnalyticReport, IncomeHistoryReport, PropertiesReport, PropertyPositionDraft, ReportsGateway } from "@financial/contracts";
+import type { BalanceOfYearsReport, BudgetReport, CashFlowReport, ExpenseComparisonReport, ExpenseReport, ExpenseTimelineReport, IncomeAnalyticReport, IncomeHistoryReport, PropertiesReport, PropertyPositionDraft, PropertyRentalIncomeDraft, ReportsGateway } from "@financial/contracts";
 
 async function response<T>(path: string): Promise<T> {
   const response = await fetch(path, { cache: "no-store" });
@@ -37,6 +37,35 @@ export const reportsGateway: ReportsGateway = {
     if (!result.ok) {
       const body = (await result.json().catch(() => null)) as { error?: string } | null;
       throw new Error(body?.error ?? "Could not save property valuation.");
+    }
+  },
+  async createPropertyRentalIncome(draft: PropertyRentalIncomeDraft) {
+    const result = await fetch("/api/reports/properties", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(draft),
+    });
+    if (!result.ok) {
+      const body = (await result.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(body?.error ?? "Could not save property rental income.");
+    }
+  },
+  async correctPropertyRentalIncome(id: string, draft: PropertyRentalIncomeDraft) {
+    const result = await fetch(`/api/reports/properties/rental-income/${id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(draft),
+    });
+    if (!result.ok) {
+      const body = (await result.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(body?.error ?? "Could not correct property rental income.");
+    }
+  },
+  async voidPropertyRentalIncome(id: string) {
+    const result = await fetch(`/api/reports/properties/rental-income/${id}`, { method: "DELETE" });
+    if (!result.ok) {
+      const body = (await result.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(body?.error ?? "Could not delete property rental income.");
     }
   },
   getExpenseComparison(filters) {

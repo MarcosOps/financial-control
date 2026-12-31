@@ -167,8 +167,10 @@ export const postgresDashboardService = {
     const propertiesEquity = properties.properties.reduce((total, item) => total + (item.equity ?? 0), 0);
     const propertiesPurchaseValue = properties.properties.reduce((total, item) => total + (item.purchaseValue ?? 0), 0);
     const propertiesMarketGain = propertiesReportedValue - propertiesPurchaseValue;
-    const propertiesCapitalBase = properties.lifetimeCashPaid;
-    const propertiesNetCashResult = propertiesEquity - properties.lifetimeCashPaid;
+    // Rental income remains inside the property ledger. It reduces the cash
+    // personally invested in a property without changing any personal account.
+    const propertiesCapitalBase = properties.netCashInvested;
+    const propertiesNetCashResult = propertiesEquity - properties.netCashInvested;
     // This is an investment/property return base. Credit-card debt remains a
     // liability in net worth, but does not change the return of these assets.
     const portfolioCapitalBase = investmentsCapitalBase + propertiesCapitalBase;
