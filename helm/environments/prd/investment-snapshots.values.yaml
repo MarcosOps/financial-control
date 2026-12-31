@@ -7,8 +7,8 @@ imagePullSecrets:
 
 image:
   repository: docker.io/marcosfeitoza/financial-control-migrate
-  tag: abbad5bc9a6a
-  digest: sha256:58b460aa761f4856858b244ed06d261210affc2ba82ad177bbdbf68d606c0f89
+  tag: 266da8cb0535
+  digest: sha256:da68e83953ce08de2af1a6ae44d31702f9c313ff0c2a624ac987e7d79459f10b
   pullPolicy: IfNotPresent
 
 service:
