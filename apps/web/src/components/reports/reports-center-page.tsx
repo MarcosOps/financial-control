@@ -20,7 +20,7 @@ const reports: ReportCard[] = [
   { title: "Balance of years", description: "Compare annual income, savings and core expense groups over time.", source: "Excel history, approved historical imports and active ledger", scope: "2014 onward; current ledger years remain live.", icon: BarChart3, href: "/reports/balance-of-years" },
   { title: "Cash flow", description: "Income, expenses, net result and savings rate over time.", source: "Active entries and approved historical imports", scope: "Selected period; excludes transfers and voided entries.", icon: TrendingUp, href: "/reports/cash-flow" },
   { title: "Budget", description: "Track spending against monthly category targets.", source: "Active expenses and historical imports with monthly targets", scope: "Category-parent targets; excludes transfers and voided entries.", icon: Scale, href: "/reports/budget" },
-  { title: "Properties", description: "Track cash paid to each property, separated into mortgage and property expenses.", source: "Mapped property expense categories in the ledger and approved history", scope: "Cash paid is not market value, equity or profit.", icon: Building2, href: "/reports/properties" },
+  { title: "Properties", description: "Track mortgage, expenses, local rental income, equity and net capital invested for each property.", source: "Mapped property expenses plus the dedicated rental-income ledger", scope: "Rental income stays in property analysis; it does not change personal cash or Income.", icon: Building2, href: "/reports/properties" },
 ];
 
 export function ReportsCenterPage() {

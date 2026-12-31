@@ -131,6 +131,10 @@ export interface PropertyReportItem {
   lifetimeMortgage: number;
   lifetimeExpenses: number;
   lifetimePaid: number;
+  rentalIncome: number;
+  lifetimeRentalIncome: number;
+  netCashInvested: number;
+  propertyCashReserve: number;
   entryCount: number;
   reportedValue: number | null;
   valuationDate: string | null;
@@ -159,10 +163,14 @@ export interface PropertiesReport {
   total: number;
   entryCount: number;
   lifetimeCashPaid: number;
+  rentalIncome: number;
+  lifetimeRentalIncome: number;
+  netCashInvested: number;
   portfolioAnnualizedReturn: number | null;
   properties: PropertyReportItem[];
   annual: PropertyReportPeriodPoint[];
   monthly: PropertyReportPeriodPoint[];
+  rentalIncomeEntries: PropertyRentalIncomeEntry[];
 }
 
 export interface PropertyPositionDraft {
@@ -170,6 +178,22 @@ export interface PropertyPositionDraft {
   date: string;
   value: number;
   purchaseValue: number;
+}
+
+export interface PropertyRentalIncomeEntry {
+  id: string;
+  propertyCode: string;
+  propertyName: string;
+  date: string;
+  amount: number;
+  description?: string;
+}
+
+export interface PropertyRentalIncomeDraft {
+  propertyCode: string;
+  date: string;
+  amount: number;
+  description?: string;
 }
 
 export interface ReportPeriodSummary {
@@ -364,6 +388,9 @@ export interface ReportsGateway {
   getExpenseTimeline(filters: Required<Pick<LedgerFilters, "from" | "to">> & { categories: string[]; subcategory?: string }): Promise<ExpenseTimelineReport>;
   getPropertiesReport(filters: Required<Pick<LedgerFilters, "from" | "to">>): Promise<PropertiesReport>;
   savePropertyPosition(draft: PropertyPositionDraft): Promise<void>;
+  createPropertyRentalIncome(draft: PropertyRentalIncomeDraft): Promise<void>;
+  correctPropertyRentalIncome(id: string, draft: PropertyRentalIncomeDraft): Promise<void>;
+  voidPropertyRentalIncome(id: string): Promise<void>;
   getExpenseComparison(filters: Required<Pick<LedgerFilters, "from" | "to">>): Promise<ExpenseComparisonReport>;
   getCashFlow(filters: Required<Pick<LedgerFilters, "from" | "to">>): Promise<CashFlowReport>;
   getBudget(month: string): Promise<BudgetReport>;

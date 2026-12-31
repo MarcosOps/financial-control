@@ -33,3 +33,18 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json() as { propertyCode?: unknown; date?: unknown; amount?: unknown; description?: unknown };
+    if (typeof body.propertyCode !== "string" || !body.propertyCode) throw new Error("Property is required.");
+    const date = requiredDate(typeof body.date === "string" ? body.date : null, "Received date");
+    if (typeof body.amount !== "number") throw new Error("Rental income amount is required.");
+    if (body.description !== undefined && typeof body.description !== "string") throw new Error("Description must be text.");
+    await postgresPropertiesReportService.createRentalIncome({ propertyCode: body.propertyCode, date, amount: body.amount, description: body.description });
+    return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not save property rental income.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
